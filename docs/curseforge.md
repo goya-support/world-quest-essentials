@@ -25,5 +25,5 @@ Every world quest of Midnight you can do, in one short list beside the world map
 - **Total** of the rewards listed, for the selected filter.
 - **Hover** a line to see its rewards. **Click** sets the waypoint, **Shift-click** tracks it.
 
-Nothing else, and no settings to learn. Bugs and ideas: [GitHub](https://github.com/joko-games/world-quest-essentials/issues).
+Nothing else, and no settings to learn. Bugs and ideas: [GitHub](https://github.com/goya-support/world-quest-essentials/issues).
 ```

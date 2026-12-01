@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Memory of the World Quest Essentials repository (`https://github.com/joko-games/world-quest-essentials`):
+Memory of the World Quest Essentials repository (`https://github.com/goya-support/world-quest-essentials`):
 project context, standing rules and current status. The global rules are in `~/.claude/CLAUDE.md`
 (versioned in `primo-ideas/claude/CLAUDE.md`); technical documentation is in `docs/` (index:
 `docs/README.md`).
@@ -40,7 +40,8 @@ CI (`.github/workflows/ci.yml`, every push to `main`) runs the tests; it deploys
 - 2026-11-24: the names may still change, except "Essentials".
 - 2026-11-24: renamed World Quest Essentials (singular "Quest", the natural English noun adjunct):
   `.toc`, folder and saved variables `WorldQuestEssentials`, repository `world-quest-essentials`.
-  `/wqe` is unchanged. The repository has since moved to `joko-games/world-quest-essentials`, cloned in
+  `/wqe` is unchanged. The repository has since moved, through `joko-games`, to
+  `goya-support/world-quest-essentials` (2026-12-01), cloned in
   `~/repos/wow-addons/`.
 - 2026-11-24: the icon is a globe behind a gold exclamation mark, drawn for the project and dedicated
   to CC0 (`art/icon.svg`); `Media/Icon.tga` is built from it.
@@ -65,6 +66,6 @@ CI (`.github/workflows/ci.yml`, every push to `main`) runs the tests; it deploys
 - 2026-11-24: v1.0.0, seen working in game: panel left of the map (or over its top left corner),
   search, reward filters, sortable columns with a coloured Type column, reward tooltip, waypoint on
   click, `/wqe maps`, its own CC0 icon. The history was squashed into one v1.0.0 commit on top of the
-  user's "License" commit, tagged `v1.0.0`, both pushed to `joko-games/world-quest-essentials`.
+  user's "License" commit, tagged `v1.0.0`, both pushed to `goya-support/world-quest-essentials`.
 - 2026-12-01: v1.1.0, tagged and pushed (CurseForge packages it): the map button (list hidden by
   default) and the reward totals; not yet seen in game.
