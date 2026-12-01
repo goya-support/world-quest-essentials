@@ -66,4 +66,5 @@ CI (`.github/workflows/ci.yml`, every push to `main`) runs the tests; it deploys
   search, reward filters, sortable columns with a coloured Type column, reward tooltip, waypoint on
   click, `/wqe maps`, its own CC0 icon. The history was squashed into one v1.0.0 commit on top of the
   user's "License" commit, tagged `v1.0.0`, both pushed to `joko-games/world-quest-essentials`.
-- 2026-12-01: the map button (list hidden by default) and the reward totals; not yet seen in game.
+- 2026-12-01: v1.1.0, tagged and pushed (CurseForge packages it): the map button (list hidden by
+  default) and the reward totals; not yet seen in game.

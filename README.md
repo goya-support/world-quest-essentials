@@ -4,7 +4,7 @@
 
 World of Warcraft addon (Retail, 12.1.5) that lists every world quest of the current expansion, Midnight, beside the world map. Only the essentials, in a plain list.
 
-Status: v1.0.0. The logic is tested outside the game, and the addon has been seen working in the client; what to check there after a change is under [Check in game](#check-in-game).
+Status: v1.1.0. The logic is tested outside the game, and v1.0.0 has been seen working in the client; what to check there after a change is under [Check in game](#check-in-game).
 
 ## Installation
 
