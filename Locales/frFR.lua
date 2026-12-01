@@ -24,9 +24,14 @@ ns.Translation = {
     ["Loading"] = "Chargement",
     ["Type"] = "Type",
     ["Value"] = "Valeur",
+    ["Total"] = "Total",
+    ["Show or hide the list of world quests."] = "Affiche ou cache la liste des expéditions.",
 }
 
 -- The Type column's short labels.
 ns.TypeLabels = {
     gear = "Équip.", items = "Objet", currency = "Monnaie", gold = "Or", reputation = "Répu.",
 }
+
+-- The totals' word for gear pieces.
+ns.GearPiecesLabel = "pièces d'équipement"

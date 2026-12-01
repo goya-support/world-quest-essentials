@@ -6,6 +6,9 @@ WorldQuestEssentials = ns
 
 ns.addonName = addonName
 
+-- The addon's own icon, made from art/icon.png (see docs/development.md).
+ns.ICON = "Interface\\AddOns\\" .. addonName .. "\\Media\\Icon"
+
 -- Game events ---------------------------------------------------------------
 
 local eventFrame = CreateFrame("Frame")
@@ -47,6 +50,7 @@ local DEFAULTS = {
     sortKey = "time",   -- "time", "title", "zone", "type" or "reward"
     sortAscending = true,
     category = "all",   -- see ns.CATEGORIES
+    shown = false,      -- the list; hidden until the map's button shows it
 }
 
 function ns.LoadSavedData()

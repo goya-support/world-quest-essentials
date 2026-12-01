@@ -310,6 +310,81 @@ function ns.CollectQuests()
     return quests, pending
 end
 
+-- Totals --------------------------------------------------------------------
+
+-- What the given quests give together, limited to one kind of reward ("all" for every
+-- kind): gold, each currency, each reputation, each item, and the number of gear pieces.
+-- Quests whose rewards are not loaded yet count for nothing.
+function ns.RewardTotals(quests, category)
+    local function wants(kind)
+        return category == "all" or category == kind
+    end
+    local money, gear = 0, 0
+    local groups = { currency = {}, reputation = {}, items = {} }
+    local function add(kind, key, entry, amount)
+        local group = groups[kind]
+        local total = group[key]
+        if not total then
+            total = { kind = kind, name = entry.name, texture = entry.texture, amount = 0 }
+            group[key] = total
+        end
+        total.amount = total.amount + amount
+    end
+
+    for _, quest in ipairs(quests) do
+        local rewards = quest.rewards
+        if rewards.loaded then
+            if wants("gold") then
+                money = money + rewards.money
+            end
+            if wants("currency") then
+                for _, currency in ipairs(rewards.currencies) do
+                    add("currency", currency.currencyID or currency.name, currency, currency.amount)
+                end
+            end
+            if wants("reputation") then
+                for _, reputation in ipairs(rewards.reputations) do
+                    add("reputation", reputation.name or "?", reputation, reputation.amount)
+                end
+            end
+            for _, item in ipairs(rewards.items) do
+                if item.gear then
+                    if wants("gear") then
+                        gear = gear + 1
+                    end
+                elseif wants("items") then
+                    add("items", item.itemID or item.name, item, item.count)
+                end
+            end
+        end
+    end
+
+    -- Gold first, then each kind with its biggest amounts first, gear last.
+    local totals = {}
+    if money > 0 then
+        table.insert(totals, { kind = "gold", texture = ns.GOLD_ICON, amount = money })
+    end
+    for _, kind in ipairs({ "currency", "reputation", "items" }) do
+        local list = {}
+        for _, total in pairs(groups[kind]) do
+            table.insert(list, total)
+        end
+        table.sort(list, function(a, b)
+            if a.amount ~= b.amount then
+                return a.amount > b.amount
+            end
+            return (a.name or "") < (b.name or "")
+        end)
+        for _, total in ipairs(list) do
+            table.insert(totals, total)
+        end
+    end
+    if gear > 0 then
+        table.insert(totals, { kind = "gear", amount = gear })
+    end
+    return totals
+end
+
 -- Filtering and sorting -----------------------------------------------------
 
 -- Every word of the search must appear somewhere in the quest.

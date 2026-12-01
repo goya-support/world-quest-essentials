@@ -78,6 +78,7 @@ test("saved data gets its defaults", function()
     eq(ns.db.sortKey, "time")
     eq(ns.db.sortAscending, true)
     eq(ns.db.category, "all")
+    eq(ns.db.shown, false, "the list starts hidden")
 end)
 
 -- Maps ----------------------------------------------------------------------
@@ -244,6 +245,51 @@ test("the maps command lists the maps scanned", function()
     ns.quests = sample(ns, w)
     SlashCmdList.WORLDQUESTESSENTIALS("maps")
     eq(Mock.printed[2], "  2395 Eversong Woods *: 2")
+end)
+
+-- Totals --------------------------------------------------------------------
+
+local function totalsSample(ns, w)
+    w.items[100] = "INVTYPE_HAND"
+    addQuest(w, 2395, 1, { expansion = 11, rewards = { money = 100 * 10000,
+        items = { { name = "Gloves", texture = "g", count = 1, itemID = 100, itemLevel = 700 },
+                  { name = "Ore", texture = "o", count = 3, itemID = 200 } },
+        currencies = { { name = "Crests", texture = "c", currencyID = 10, totalRewardAmount = 15 } },
+        reputations = { { factionID = 1, rewardAmount = 75 } } } })
+    addQuest(w, 2395, 2, { expansion = 11, timeLeft = 7200, rewards = { money = 50 * 10000,
+        items = { { name = "Ore", texture = "o", count = 2, itemID = 200 } },
+        currencies = { { name = "Crests", texture = "c", currencyID = 10, totalRewardAmount = 10 },
+                       { name = "Shards", texture = "s", currencyID = 11, totalRewardAmount = 40 } },
+        reputations = { { factionID = 1, rewardAmount = 75 } } } })
+    addQuest(w, 2395, 3, { expansion = 11, noRewards = true })
+    w.majorFactions[1] = "Silvermoon Court"
+    return ns.SortQuests(ns.CollectQuests(), "time", true)
+end
+
+local function describe(totals)
+    local parts = {}
+    for _, total in ipairs(totals) do
+        table.insert(parts, total.kind .. ":" .. (total.name or "") .. "=" .. total.amount)
+    end
+    return table.concat(parts, ",")
+end
+
+test("totals add up every kind of reward of the quests listed", function()
+    local ns, w = setup()
+    local quests = totalsSample(ns, w)
+    eq(describe(ns.RewardTotals(quests, "all")),
+        "gold:=1500000,currency:Shards=40,currency:Crests=25,reputation:Silvermoon Court=150,items:Ore=5,gear:=1")
+end)
+
+test("totals follow the selected filter", function()
+    local ns, w = setup()
+    local quests = totalsSample(ns, w)
+    eq(describe(ns.RewardTotals(quests, "gold")), "gold:=1500000")
+    eq(describe(ns.RewardTotals(quests, "currency")), "currency:Shards=40,currency:Crests=25")
+    eq(describe(ns.RewardTotals(quests, "gear")), "gear:=1")
+    eq(describe(ns.RewardTotals(quests, "items")), "items:Ore=5")
+    eq(describe(ns.RewardTotals({ quests[1] }, "reputation")), "reputation:Silvermoon Court=75")
+    eq(describe(ns.RewardTotals({}, "all")), "")
 end)
 
 -- Run -----------------------------------------------------------------------

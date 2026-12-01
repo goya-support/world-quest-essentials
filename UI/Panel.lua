@@ -6,8 +6,9 @@ local L = ns.L
 -- It is a child of the world map, so it shows and hides with it, whatever map is open
 -- and whatever its size. It sits to the left of the map when the screen has room, and
 -- over the map's top left corner otherwise (a maximized map, or a map at the screen's
--- left edge). It is as tall as its lines need, up to the map's height, and half
--- see-through.
+-- left edge), right of the map's button that shows and hides it. It is as tall as its
+-- lines need, up to the map's height, and half see-through. Hidden until that button is
+-- first clicked; the choice is kept.
 
 local WIDTH = 350
 local ROW_HEIGHT = 15
@@ -19,6 +20,7 @@ local TIME_WIDTH = 40
 local GAP = 4
 local TOP_HEIGHT = 80          -- title, search, filters and column headers
 local MIN_ROWS = 3             -- room for the "no quest" message
+local TOGGLE_SIZE = 31         -- the button on the map, the size of a minimap button
 
 -- Each kind of reward has its own colour in the Type column.
 local TYPE_COLORS = {
@@ -33,7 +35,8 @@ local TYPE_LABELS = {
     gear = "Gear", items = "Item", currency = "Currency", gold = "Gold", reputation = "Rep.",
 }
 
-local panel, scrollBox, titleText, emptyText, searchBox
+local panel, scrollBox, titleText, emptyText, searchBox, totalsText, totalsFrame, toggle
+local currentTotals = {}
 local chips, headers = {}, {}
 local inside = false
 local dirty = true
@@ -195,6 +198,56 @@ local function initRow(row, quest)
     updateTime(row)
 end
 
+-- Totals ----------------------------------------------------------------------
+
+local GEAR_COLOR = "|cffb366ff"
+
+local function formatTotal(total)
+    if total.kind == "gold" then
+        return "|cffffd100" .. ns.FormatGold(total.amount) .. "|r"
+    elseif total.kind == "gear" then
+        return GEAR_COLOR .. total.amount .. " " .. (ns.GearPiecesLabel or "gear pieces") .. "|r"
+    end
+    return "|T" .. (total.texture or "") .. ":12:12|t " .. ns.FormatAmount(total.amount)
+end
+
+-- The footer only shows icons and amounts; its tooltip gives the names.
+local function showTotalsTooltip(frame)
+    if #currentTotals == 0 then
+        return
+    end
+    GameTooltip:SetOwner(frame, inside and "ANCHOR_RIGHT" or "ANCHOR_LEFT")
+    GameTooltip:SetText(L["Total"])
+    for _, total in ipairs(currentTotals) do
+        if total.kind == "gold" then
+            GameTooltip:AddLine(GetMoneyString and GetMoneyString(total.amount) or ns.FormatGold(total.amount), 1, 1, 1)
+        elseif total.kind == "gear" then
+            GameTooltip:AddLine(formatTotal(total), 1, 1, 1)
+        else
+            GameTooltip:AddDoubleLine("|T" .. (total.texture or "") .. ":0|t " .. (total.name or ""),
+                ns.FormatAmount(total.amount), 1, 1, 1, 1, 1, 1)
+        end
+    end
+    GameTooltip:Show()
+end
+
+-- Shows the totals of the quests listed, for the selected filter; returns its height.
+local function renderTotals(shown)
+    currentTotals = ns.RewardTotals(shown, ns.db.category)
+    if #currentTotals == 0 then
+        totalsText:SetText("")
+        totalsFrame:Hide()
+        return 0
+    end
+    local parts = {}
+    for _, total in ipairs(currentTotals) do
+        table.insert(parts, formatTotal(total))
+    end
+    totalsText:SetText("|cff808080" .. L["Total"] .. "|r   " .. table.concat(parts, "    "))
+    totalsFrame:Show()
+    return math.ceil(totalsText:GetStringHeight()) + 6
+end
+
 -- Content -------------------------------------------------------------------
 
 local function render()
@@ -207,10 +260,12 @@ local function render()
     scrollBox:SetDataProvider(CreateDataProvider(shown), ScrollBoxConstants.RetainScrollPosition)
 
     titleText:SetText(L["World Quests"] .. "  |cff808080" .. #shown .. "|r")
+    local footer = renderTotals(shown)
+    scrollBox:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -PADDING - 14, PADDING + footer)
     -- As tall as the lines need, within the room the map leaves.
     local area = inside and (WorldMapFrame.ScrollContainer or WorldMapFrame) or WorldMapFrame
     local room = (area:GetHeight() or 0) - 8
-    local wanted = TOP_HEIGHT + math.max(#shown, MIN_ROWS) * ROW_HEIGHT + PADDING
+    local wanted = TOP_HEIGHT + math.max(#shown, MIN_ROWS) * ROW_HEIGHT + PADDING + footer
     panel:SetHeight(room > 0 and math.min(wanted, room) or wanted)
     if #shown == 0 then
         emptyText:SetText(#(ns.quests or {}) == 0 and L["No world quest available."] or L["No world quest matches."])
@@ -281,7 +336,7 @@ local function place()
 
     if inside then
         local area = map.ScrollContainer or map
-        panel:SetPoint("TOPLEFT", area, "TOPLEFT", 4, -4)
+        panel:SetPoint("TOPLEFT", area, "TOPLEFT", TOGGLE_SIZE + 10, -4)
     else
         panel:SetPoint("TOPRIGHT", map, "TOPLEFT", -2, 0)
     end
@@ -334,6 +389,49 @@ local function createHeader(parent, key, label, justify)
     end)
     table.insert(headers, header)
     return header
+end
+
+-- The map's button ----------------------------------------------------------
+--
+-- In the map's top left corner, drawn like a minimap button with the addon's icon.
+
+local function showToggleTooltip(button)
+    GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+    GameTooltip:SetText("World Quest Essentials")
+    GameTooltip:AddLine(L["Show or hide the list of world quests."], 1, 1, 1, true)
+    GameTooltip:Show()
+end
+
+local function buildToggle(map)
+    local area = map.ScrollContainer or map
+    toggle = CreateFrame("Button", "WorldQuestEssentialsToggle", area)
+    toggle:SetSize(TOGGLE_SIZE, TOGGLE_SIZE)
+    toggle:SetPoint("TOPLEFT", area, "TOPLEFT", 6, -6)
+    toggle:SetFrameStrata(map:GetFrameStrata())
+    toggle:SetFrameLevel(map:GetFrameLevel() + 510)
+    toggle:RegisterForClicks("LeftButtonUp")
+
+    local background = toggle:CreateTexture(nil, "BACKGROUND")
+    background:SetTexture("Interface\Minimap\UI-Minimap-Background")
+    background:SetSize(20, 20)
+    background:SetPoint("TOPLEFT", 7, -5)
+    local icon = toggle:CreateTexture(nil, "ARTWORK")
+    icon:SetTexture(ns.ICON)
+    icon:SetSize(19, 19)
+    icon:SetPoint("TOPLEFT", 6, -5)
+    local border = toggle:CreateTexture(nil, "OVERLAY")
+    border:SetTexture("Interface\Minimap\MiniMap-TrackingBorder")
+    border:SetSize(53, 53)
+    border:SetPoint("TOPLEFT")
+    toggle:SetHighlightTexture("Interface\Minimap\UI-Minimap-ZoomButton-Highlight")
+
+    toggle:SetScript("OnClick", function(button)
+        ns.db.shown = not ns.db.shown
+        panel:SetShown(ns.db.shown)
+        showToggleTooltip(button)
+    end)
+    toggle:SetScript("OnEnter", showToggleTooltip)
+    toggle:SetScript("OnLeave", hideTooltip)
 end
 
 local function build()
@@ -416,6 +514,19 @@ local function build()
         ScrollUtil.AddManagedScrollBarVisibilityBehavior(scrollBox, scrollBar)
     end
 
+    totalsText = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    totalsText:SetPoint("BOTTOMLEFT", PADDING + 2, PADDING + 1)
+    totalsText:SetPoint("BOTTOMRIGHT", -PADDING - 2, PADDING + 1)
+    totalsText:SetJustifyH("LEFT")
+    totalsText:SetWordWrap(true)
+    totalsText:SetMaxLines(3)
+    totalsFrame = CreateFrame("Frame", nil, panel)
+    totalsFrame:SetPoint("TOPLEFT", totalsText, "TOPLEFT", 0, 2)
+    totalsFrame:SetPoint("BOTTOMRIGHT", totalsText, "BOTTOMRIGHT", 0, -2)
+    totalsFrame:EnableMouse(true)
+    totalsFrame:SetScript("OnEnter", showTotalsTooltip)
+    totalsFrame:SetScript("OnLeave", hideTooltip)
+
     emptyText = panel:CreateFontString(nil, "ARTWORK", "GameFontDisable")
     emptyText:SetPoint("TOP", scrollBox, "TOP", 0, -24)
 
@@ -440,6 +551,8 @@ local function build()
         end
     end)
 
+    buildToggle(map)
+    panel:SetShown(ns.db.shown)
     place()
     if panel:IsVisible() and dirty then
         refresh()

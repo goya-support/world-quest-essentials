@@ -1,6 +1,6 @@
 # World Quest Essentials
 
-[![CI](https://github.com/star-racer/world-quest-essentials/actions/workflows/ci.yml/badge.svg)](https://github.com/star-racer/world-quest-essentials/actions/workflows/ci.yml)
+[![CI](https://github.com/joko-games/world-quest-essentials/actions/workflows/ci.yml/badge.svg)](https://github.com/joko-games/world-quest-essentials/actions/workflows/ci.yml)
 
 World of Warcraft addon (Retail, 12.1.5) that lists every world quest of the current expansion, Midnight, beside the world map. Only the essentials, in a plain list.
 
@@ -22,11 +22,12 @@ The script copies `WorldQuestEssentials.toc` and the files it lists into `Interf
 
 ## Usage
 
-Open the world map, small or maximized: the list is beside it, to its left, or over its top left corner when the screen has no room left. It is small and half see-through, and only as tall as its lines need. It shows **every** world quest of Midnight your character can do now, wherever the map is, even on another continent: the list does not follow the map.
+Open the world map, small or maximized: its top left corner has a round button with the addon's icon, which shows or hides the list. The list is hidden until you first click it, and stays as you left it. Shown, it sits beside the map, to its left, or over its top left corner next to the button when the screen has no room left. It is small and half see-through, and only as tall as its lines need. It shows **every** world quest of Midnight your character can do now, wherever the map is, even on another continent: the list does not follow the map.
 
 - **Search**: every word typed must appear in the quest's name, its zone, its type or the name of a reward.
 - **Filters**: All, Gear, Gold, Currency, Reputation, Items keep the quests that give that kind of reward.
 - **Sort**: click a column header (Type, Value, Quest, Zone, Time); a second click reverses it. Type sorts by kind of reward (gear first), Value by kind then amount. The sort and the filter are kept between sessions.
+- **Total**: the bottom line adds up the rewards of the quests listed, for the selected filter: gold, each currency, each reputation, each item, and the number of gear pieces. Search and filters change it; hovering it gives the names.
 - **Hover** a line: its rewards, as the game shows them on the map.
 - **Click** a line: places the waypoint on the quest (click again to remove it). **Shift-click**: tracks it in the objectives, or stops tracking it.
 
@@ -38,7 +39,7 @@ Each line shows the kind of its main reward, each in its own colour (gear, item,
 
 What only the client can show:
 
-1. The list appears with the map, small and maximized, and follows it when its size changes.
+1. The button is in the map's top left corner; the list is hidden the first time, and shows and hides with the button. It appears with the map, small and maximized, and follows it when its size changes.
 2. It holds the same quests as the Midnight zones' maps, and none from older expansions. `/wqe maps` shows where they come from.
 3. Hovering shows the rewards; a quest whose rewards are not loaded yet says so, then fills in.
 4. Click and shift-click on a line.

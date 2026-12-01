@@ -32,7 +32,16 @@ major faction reputation. When the client does not have them yet, it is asked fo
 A child of `WorldMapFrame`, so it shows and hides with the map. It is 350 px wide and half
 see-through, and only as tall as its lines need, up to the map's height. It anchors to the
 left of the map when the screen has room for it, and otherwise over the map's top left
-corner; it places itself again when the map changes size.
+corner, right of the map's button; it places itself again when the map changes size.
+
+The map's button sits in the top left corner of the map's scroll area, drawn like a minimap
+button with the addon's icon. It shows or hides the panel and keeps the choice
+(`WorldQuestEssentialsDB.shown`, false at first, so the list starts hidden).
+
+The footer adds up the rewards of the quests listed (`ns.RewardTotals`), limited to the
+selected filter: gold, each currency (by ID), each reputation (by name), each item that is not
+gear (by ID), and the number of gear pieces. It shows icons and amounts, wrapping on up to
+three lines; its tooltip gives the names.
 
 The lines are 15 px tall, so they carry no icon: the kind of the main reward is a word in its
 own colour (Type column), and its value a number beside it. It changes nothing in

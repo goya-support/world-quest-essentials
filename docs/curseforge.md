@@ -17,12 +17,13 @@ The catchline shown under the name in search results and lists:
 ```markdown
 # World Quest Essentials
 
-Every world quest of Midnight you can do, in one short list beside the world map. Whether the map shows Quel'Thalas or Pandaria, the list is the same.
+Every world quest of Midnight you can do, in one short list beside the world map, a click away on its own button. Whether the map shows Quel'Thalas or Pandaria, the list is the same.
 
 - **Search** by quest, zone or reward.
 - **Filter** by reward: gear, gold, currency, reputation, items.
 - **Sort** by type, value, name, zone or time left.
+- **Total** of the rewards listed, for the selected filter.
 - **Hover** a line to see its rewards. **Click** sets the waypoint, **Shift-click** tracks it.
 
-Nothing else, and no settings to learn. Bugs and ideas: [GitHub](https://github.com/star-racer/world-quest-essentials/issues).
+Nothing else, and no settings to learn. Bugs and ideas: [GitHub](https://github.com/joko-games/world-quest-essentials/issues).
 ```
